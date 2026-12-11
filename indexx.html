@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potensial Elektroda Standar dan Deret Volta</title>
+<meta name="description" content="Kalkulator E° sel, deret Volta, dan latihan soal potensial elektroda standar untuk kimia kelas 12.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F6F7; --card:#FFFFFF; --ink:#10242C; --muted:#4F6670; --line:#CBD8DC;
+  --anode:#B4540A; --anode-bg:#FBEBDD; --cathode:#1555B8; --cathode-bg:#E1ECFA;
+  --ok:#17794A; --bad:#B3261E;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.6rem;font-weight:800;margin-bottom:.6rem}
+h3{font-size:1.15rem;font-weight:600}
+a{color:var(--cathode)}
+:focus-visible{outline:3px solid var(--cathode);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 18px}
+header p{max-width:60ch;color:var(--muted);margin:.6rem 0 0}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-weight:500}
+section{padding:26px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.calc{display:grid;grid-template-columns:1fr 1.25fr;gap:22px;align-items:start}
+@media (max-width:760px){.calc{grid-template-columns:1fr}}
+label{display:block;font-weight:700;margin:0 0 4px}
+select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.field{margin-bottom:14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;padding:9px 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--ink)}
+.out{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.out dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.out dt{color:var(--muted)}
+.out dd{margin:0;font-weight:500}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;font-size:.9rem}
+.tag.a{background:var(--anode-bg);color:var(--anode)}
+.tag.c{background:var(--cathode-bg);color:var(--cathode)}
+.verdict{font-weight:700;margin-top:12px;padding:10px 12px;border-radius:6px}
+.verdict.ok{background:#E3F3EA;color:var(--ok)}
+.verdict.bad{background:#FBE5E3;color:var(--bad)}
+svg{width:100%;height:auto;display:block}
+.sa{fill:var(--anode)}.sc{fill:var(--cathode)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#E8EFF1;font-weight:700}
+td.n{font-variant-numeric:tabular-nums;text-align:right}
+tr.pa td{background:var(--anode-bg)}
+tr.pc td{background:var(--cathode-bg)}
+.deret{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.deret span{padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:700}
+.deret span.pa{background:var(--anode-bg);border-color:var(--anode);color:var(--anode)}
+.deret span.pc{background:var(--cathode-bg);border-color:var(--cathode);color:var(--cathode)}
+.deret span.h{border-style:dashed}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.92rem}
+.formula{font-family:"Bricolage Grotesque",sans-serif;font-size:1.3rem;font-weight:600;background:#E8EFF1;border-radius:8px;padding:12px 16px;margin:10px 0}
+ol.steps{padding-left:1.3rem}
+ol.steps li{margin-bottom:6px}
+details{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:.6rem 0 0}
+footer{padding:28px 0 48px;color:var(--muted);font-size:.95rem}
+.note{color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Potensial Elektroda Standar dan Deret Volta</h1>
+  <p>Pilih dua zat, lalu lihat mana yang menjadi anoda dan katoda, berapa E° sel, dan apakah reaksinya berlangsung spontan.</p>
+  <nav aria-label="Navigasi halaman">
+    <a href="#kalkulator">Kalkulator</a><a href="#deret">Deret Volta</a><a href="#tabel">Tabel E°</a><a href="#konsep">Konsep</a><a href="#latihan">Latihan soal</a>
+  </nav>
+</header>
+
+<main class="wrap">
+<section id="kalkulator" aria-labelledby="h-kalk">
+  <h2 id="h-kalk">Kalkulator E° sel</h2>
+  <div class="calc">
+    <div class="panel">
+      <div class="field"><label for="s1">Zat pertama</label><select id="s1"></select></div>
+      <div class="field"><label for="s2">Zat kedua</label><select id="s2"></select></div>
+      <div class="btns">
+        <button type="button" id="swap" class="alt">Tukar pilihan</button>
+        <button type="button" id="rand" class="alt">Pasangan acak</button>
+      </div>
+      <div class="out" id="out" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <svg viewBox="0 0 480 310" role="img" aria-labelledby="svgt">
+        <title id="svgt">Diagram sel Volta dengan voltmeter, jembatan garam, anoda di kiri dan katoda di kanan</title>
+        <path d="M110 150V52H204M370 150V52H276" fill="none" stroke="#10242C" stroke-width="3"/>
+        <circle cx="240" cy="52" r="36" fill="#fff" stroke="#10242C" stroke-width="3"/>
+        <text id="vm" x="240" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#10242C">0 V</text>
+        <text x="240" y="22" text-anchor="middle" font-size="13" fill="#4F6670" id="eflow">e⁻ mengalir</text>
+        <rect x="50" y="160" width="120" height="120" rx="6" fill="#FBEBDD" stroke="#10242C" stroke-width="3"/>
+        <rect x="310" y="160" width="120" height="120" rx="6" fill="#E1ECFA" stroke="#10242C" stroke-width="3"/>
+        <rect x="100" y="130" width="20" height="130" fill="#B4540A" id="elA"/>
+        <rect x="360" y="130" width="20" height="130" fill="#1555B8" id="elC"/>
+        <path d="M150 215V170Q150 140 185 140H295Q330 140 330 170V215" fill="none" stroke="#8FA3AB" stroke-width="14" stroke-linecap="round"/>
+        <text x="240" y="132" text-anchor="middle" font-size="12" fill="#4F6670">jembatan garam</text>
+        <text x="110" y="299" text-anchor="middle" font-size="14" font-weight="700" class="sa" id="lA">Anoda (−)</text>
+        <text x="370" y="299" text-anchor="middle" font-size="14" font-weight="700" class="sc" id="lC">Katoda (+)</text>
+        <text x="60" y="180" font-size="13" class="sa" id="iA"></text>
+        <text x="420" y="180" font-size="13" text-anchor="end" class="sc" id="iC"></text>
+      </svg>
+      <p class="note">Anoda: tempat oksidasi, kutub negatif. Katoda: tempat reduksi, kutub positif.</p>
+    </div>
+  </div>
+</section>
+
+<section id="deret" aria-labelledby="h-deret">
+  <h2 id="h-deret">Deret Volta</h2>
+  <p>Urutan logam dari E° paling negatif ke paling positif. Semakin ke kiri, logam semakin mudah teroksidasi dan semakin kuat sebagai pereduksi. Logam di kiri H mampu mendesak H₂ dari asam encer.</p>
+  <div class="deret" id="deretList"></div>
+  <div class="axis"><span>Mudah teroksidasi</span><span>Mudah direduksi (ion)</span></div>
+</section>
+
+<section id="tabel" aria-labelledby="h-tab">
+  <h2 id="h-tab">Tabel potensial reduksi standar (25 °C)</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Setengah reaksi reduksi</th><th style="text-align:right">E° (V)</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+  <p class="note">Nilai dibulatkan dua desimal dan dapat berbeda sedikit antar buku. Gunakan tabel dari soal bila ada.</p>
+</section>
+
+<section id="konsep" aria-labelledby="h-konsep">
+  <h2 id="h-konsep">Konsep dan cara menghitung</h2>
+  <div class="panel">
+    <p>E° (potensial elektroda standar) diukur terhadap elektroda hidrogen standar (SHE) yang nilainya 0,00 V, pada 25 °C, 1 M, dan 1 atm. Semua nilai di tabel adalah potensial <b>reduksi</b>.</p>
+    <div class="formula">E°sel = E°katoda − E°anoda</div>
+    <ol class="steps">
+      <li>Tulis E° kedua setengah reaksi reduksi.</li>
+      <li>Yang E°-nya lebih kecil menjadi <b>anoda</b> (dioksidasi). Yang lebih besar menjadi <b>katoda</b> (direduksi).</li>
+      <li>Hitung E°sel. Jangan kalikan E° dengan koefisien, karena E° tidak bergantung pada jumlah mol.</li>
+      <li>Seimbangkan elektron lalu jumlahkan kedua setengah reaksi.</li>
+      <li>E°sel positif berarti reaksi spontan. E°sel negatif berarti tidak spontan.</li>
+    </ol>
+    <p>Hubungan dengan energi bebas: <b>ΔG° = −n · F · E°sel</b>, dengan F = 96.485 C/mol e⁻. E° positif memberi ΔG° negatif (spontan).</p>
+    <p>Notasi sel: <b>anoda | ion anoda || ion katoda | katoda</b>. Garis tunggal memisahkan fase, garis ganda mewakili jembatan garam.</p>
+  </div>
+</section>
+
+<section id="latihan" aria-labelledby="h-lat">
+  <h2 id="h-lat">Latihan soal</h2>
+  <details><summary>1. Hitung E°sel dari Zn | Zn²⁺ || Ag⁺ | Ag. (E° Zn²⁺/Zn = −0,76 V; Ag⁺/Ag = +0,80 V)</summary>
+    <p>Katoda = Ag (+0,80 V), anoda = Zn (−0,76 V). E°sel = +0,80 − (−0,76) = <b>+1,56 V</b>. Spontan.</p></details>
+  <details><summary>2. Apakah Cu dapat mendesak H₂ dari larutan HCl encer? (E° Cu²⁺/Cu = +0,34 V)</summary>
+    <p>Reaksi: Cu + 2H⁺ → Cu²⁺ + H₂. Katoda = H⁺ (0,00 V), anoda = Cu (+0,34 V). E°sel = 0,00 − 0,34 = <b>−0,34 V</b>. Tidak spontan, jadi Cu tidak bereaksi dengan HCl encer.</p></details>
+  <details><summary>3. Tentukan reaksi sel dan E°sel untuk Al dan Cu. (Al³⁺/Al = −1,66 V; Cu²⁺/Cu = +0,34 V)</summary>
+    <p>Anoda: Al → Al³⁺ + 3e⁻ (×2). Katoda: Cu²⁺ + 2e⁻ → Cu (×3). Reaksi total: <b>2Al + 3Cu²⁺ → 2Al³⁺ + 3Cu</b>, n = 6. E°sel = 0,34 − (−1,66) = <b>+2,00 V</b>.</p></details>
+  <details><summary>4. Apakah Fe dapat mereduksi Mg²⁺ menjadi Mg? (Fe²⁺/Fe = −0,44 V; Mg²⁺/Mg = −2,37 V)</summary>
+    <p>Katoda = Mg²⁺ (−2,37 V), anoda = Fe (−0,44 V). E°sel = −2,37 − (−0,44) = <b>−1,93 V</b>. Tidak spontan.</p></details>
+</section>
+</main>
+
+<footer class="wrap">Materi Kimia Kelas 12, Semester 1: Elektrokimia.</footer>
+
+<script>
+const D=[
+{s:"Li",ox:"Li⁺",re:"Li",a:1,b:1,z:1,e:-3.04},
+{s:"K",ox:"K⁺",re:"K",a:1,b:1,z:1,e:-2.92},
+{s:"Ba",ox:"Ba²⁺",re:"Ba",a:1,b:1,z:2,e:-2.90},
+{s:"Ca",ox:"Ca²⁺",re:"Ca",a:1,b:1,z:2,e:-2.87},
+{s:"Na",ox:"Na⁺",re:"Na",a:1,b:1,z:1,e:-2.71},
+{s:"Mg",ox:"Mg²⁺",re:"Mg",a:1,b:1,z:2,e:-2.37},
+{s:"Al",ox:"Al³⁺",re:"Al",a:1,b:1,z:3,e:-1.66},
+{s:"Mn",ox:"Mn²⁺",re:"Mn",a:1,b:1,z:2,e:-1.18},
+{s:"Zn",ox:"Zn²⁺",re:"Zn",a:1,b:1,z:2,e:-0.76},
+{s:"Cr",ox:"Cr³⁺",re:"Cr",a:1,b:1,z:3,e:-0.74},
+{s:"Fe",ox:"Fe²⁺",re:"Fe",a:1,b:1,z:2,e:-0.44},
+{s:"Cd",ox:"Cd²⁺",re:"Cd",a:1,b:1,z:2,e:-0.40},
+{s:"Co",ox:"Co²⁺",re:"Co",a:1,b:1,z:2,e:-0.28},
+{s:"Ni",ox:"Ni²⁺",re:"Ni",a:1,b:1,z:2,e:-0.25},
+{s:"Sn",ox:"Sn²⁺",re:"Sn",a:1,b:1,z:2,e:-0.14},
+{s:"Pb",ox:"Pb²⁺",re:"Pb",a:1,b:1,z:2,e:-0.13},
+{s:"H",ox:"H⁺",re:"H₂",a:2,b:1,z:2,e:0.00,h:1},
+{s:"Cu",ox:"Cu²⁺",re:"Cu",a:1,b:1,z:2,e:0.34},
+{s:"Ag",ox:"Ag⁺",re:"Ag",a:1,b:1,z:1,e:0.80},
+{s:"Hg",ox:"Hg²⁺",re:"Hg",a:1,b:1,z:2,e:0.85},
+{s:"Pt",ox:"Pt²⁺",re:"Pt",a:1,b:1,z:2,e:1.18},
+{s:"Au",ox:"Au³⁺",re:"Au",a:1,b:1,z:3,e:1.50}
+];
+const NAMA={Li:"Litium",K:"Kalium",Ba:"Barium",Ca:"Kalsium",Na:"Natrium",Mg:"Magnesium",Al:"Aluminium",Mn:"Mangan",Zn:"Seng",Cr:"Kromium",Fe:"Besi",Cd:"Kadmium",Co:"Kobalt",Ni:"Nikel",Sn:"Timah",Pb:"Timbal",H:"Hidrogen",Cu:"Tembaga",Ag:"Perak",Hg:"Raksa",Pt:"Platina",Au:"Emas"};
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>(x<0?"−":"")+Math.abs(x).toFixed(d).replace(".",",");
+const sg=x=>(x>0?"+":"")+f(x);
+const gcd=(x,y)=>y?gcd(y,x%y):x;
+const c=n=>n===1?"":n;
+const half=(d,k)=>`${c(k*d.a)}${d.ox} + ${c(k*d.z)}e⁻ → ${c(k*d.b)}${d.re}`;
+
+function fill(sel){D.forEach((d,i)=>{const o=document.createElement("option");o.value=i;o.textContent=`${NAMA[d.s]} (${d.h?"H₂":d.s}) · E° ${sg(d.e)} V`;sel.appendChild(o)})}
+fill($("s1"));fill($("s2"));
+$("s1").value=8;$("s2").value=17;
+
+function note(A,C){
+  const l=A.h?"Pt | H₂ | H⁺":`${A.re} | ${A.ox}`;
+  const r=C.h?"H⁺ | H₂ | Pt":`${C.ox} | ${C.re}`;
+  return `${l} || ${r}`;
+}
+
+function calc(){
+  const i=+$("s1").value,j=+$("s2").value,out=$("out");
+  mark(i,j);
+  if(i===j){out.innerHTML='<p class="verdict bad">Pilih dua zat yang berbeda.</p>';draw(null);return}
+  const [A,C]=D[i].e<D[j].e?[D[i],D[j]]:[D[j],D[i]];
+  const E=C.e-A.e,g=gcd(A.z,C.z),kA=C.z/g,kC=A.z/g,n=A.z*C.z/g;
+  const dG=-n*96485*E/1000;
+  const left=`${c(kA*A.b)}${A.re} + ${c(kC*C.a)}${C.ox}`;
+  const right=`${c(kA*A.a)}${A.ox} + ${c(kC*C.b)}${C.re}`;
+  out.innerHTML=`<dl>
+  <dt>Anoda</dt><dd><span class="tag a">${A.re}</span> oksidasi, E° ${sg(A.e)} V</dd>
+  <dt>Katoda</dt><dd><span class="tag c">${C.ox}</span> reduksi, E° ${sg(C.e)} V</dd>
+  <dt>Setengah reaksi anoda</dt><dd>${c(kA*A.b)}${A.re} → ${c(kA*A.a)}${A.ox} + ${kA*A.z}e⁻</dd>
+  <dt>Setengah reaksi katoda</dt><dd>${half(C,kC)}</dd>
+  <dt>Reaksi sel</dt><dd><b>${left} → ${right}</b></dd>
+  <dt>Notasi sel</dt><dd>${note(A,C)}</dd>
+  <dt>E°sel</dt><dd><b>${sg(C.e)} − (${sg(A.e)}) = ${sg(E)} V</b></dd>
+  <dt>ΔG°</dt><dd>${f(dG,1)} kJ (n = ${n})</dd></dl>
+  <p class="verdict ok">E°sel positif: reaksi spontan, sel menghasilkan listrik.</p>
+  <p class="note">Kebalikannya, ${c(kA*A.a)}${A.ox} + ${c(kC*C.b)}${C.re} → ${c(kA*A.b)}${A.re} + ${c(kC*C.a)}${C.ox}, memiliki E° ${sg(-E)} V sehingga tidak spontan tanpa energi listrik dari luar (elektrolisis).</p>`;
+  draw(A,C,E);
+}
+
+function draw(A,C,E){
+  if(!A){$("vm").textContent="0 V";$("iA").textContent="";$("iC").textContent="";$("lA").textContent="Anoda (−)";$("lC").textContent="Katoda (+)";return}
+  $("vm").textContent=f(E)+" V";
+  $("lA").textContent=`Anoda (−) ${A.re}`;
+  $("lC").textContent=`Katoda (+) ${C.re}`;
+  $("iA").textContent=A.ox;
+  $("iC").textContent=C.ox;
+  $("eflow").textContent="e⁻ mengalir dari anoda ke katoda →";
+}
+
+function mark(i,j){
+  const lo=D[i].e<D[j].e?i:j,hi=lo===i?j:i;
+  document.querySelectorAll("[data-i]").forEach(el=>{
+    const k=+el.dataset.i;
+    el.classList.remove("pa","pc");
+    if(i!==j){if(k===lo)el.classList.add("pa");if(k===hi)el.classList.add("pc")}
+  });
+}
+
+D.forEach((d,i)=>{
+  const sp=document.createElement("span");
+  sp.dataset.i=i;sp.textContent=d.h?"H":d.s;if(d.h)sp.classList.add("h");
+  sp.title=`${NAMA[d.s]}: E° ${sg(d.e)} V`;
+  $("deretList").appendChild(sp);
+  const tr=document.createElement("tr");tr.dataset.i=i;
+  tr.innerHTML=`<td>${d.a>1?d.a:""}${d.ox} + ${d.z}e⁻ → ${d.b>1?d.b:""}${d.re}</td><td class="n">${sg(d.e)}</td>`;
+  $("tbody").appendChild(tr);
+});
+
+$("s1").onchange=$("s2").onchange=calc;
+$("swap").onclick=()=>{const t=$("s1").value;$("s1").value=$("s2").value;$("s2").value=t;calc()};
+$("rand").onclick=()=>{let a=Math.floor(Math.random()*D.length),b;do{b=Math.floor(Math.random()*D.length)}while(a===b);$("s1").value=a;$("s2").value=b;calc()};
+calc();
+</script>
+</body>
+</html>
